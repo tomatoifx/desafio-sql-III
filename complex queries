@@ -1,0 +1,96 @@
+-- 18. Quantos pedidos foram feitos por cada cliente?
+SELECT
+    p.nome AS cliente,
+    COUNT(DISTINCT pe.id_pedido) AS quantidade_pedidos,
+    COALESCE(
+        SUM(ip.quantidade * ip.preco_unitario), 0
+    ) AS total_compras
+FROM clientes c
+INNER JOIN pessoas p
+ON c.id_pessoa = p.id_pessoa
+LEFT JOIN pedidos pe
+ON c.id_cliente = pe.id_cliente
+LEFT JOIN itens_pedido ip
+ON pe.id_pedido = ip.id_pedido
+GROUP BY p.nome
+ORDER BY total_compras DESC;
+
+-- 19. Ranking de vendedores por faturamento
+SELECT
+    p.nome AS vendedor,
+    COUNT(DISTINCT pe.id_pedido) AS total_vendas,
+    SUM(ip.quantidade * ip.preco_unitario) AS faturamento
+FROM vendedores v
+INNER JOIN pessoas p
+ON v.id_pessoa = p.id_pessoa
+LEFT JOIN pedidos pe
+ON v.id_vendedor = pe.id_vendedor
+LEFT JOIN itens_pedido ip
+ON pe.id_pedido = ip.id_pedido
+GROUP BY p.nome
+ORDER BY faturamento DESC NULLS LAST;
+
+-- 20. Formas de pagamento mais utilizadas
+SELECT
+    fp.descricao AS forma_pagamento,
+    COUNT(pg.id_pagamento) AS quantidade_utilizada,
+    SUM(pg.valor) AS total_recebido
+FROM formas_pagamento fp
+INNER JOIN pagamentos pg
+ON fp.id_forma = pg.id_forma
+GROUP BY fp.descricao
+ORDER BY quantidade_utilizada DESC;
+
+-- 21. Entregas e códigos de rastreamento
+SELECT
+    p.nome AS cliente,
+    pe.id_pedido,
+    e.codigo_rastreio,
+    e.status AS status_entrega
+FROM entregas e
+INNER JOIN pedidos pe
+ON e.id_pedido = pe.id_pedido
+INNER JOIN clientes c
+ON pe.id_cliente = c.id_cliente
+INNER JOIN pessoas p
+ON c.id_pessoa = p.id_pessoa;
+
+-- 22. Fornecedores e quantidade de produtos
+SELECT
+    p.nome AS fornecedor,
+    COUNT(fp.id_produto) AS total_produtos
+FROM fornecedores f
+INNER JOIN pessoas p
+ON f.id_pessoa = p.id_pessoa
+INNER JOIN fornecedor_produto fp
+ON f.id_fornecedor = fp.id_fornecedor
+GROUP BY p.nome
+HAVING COUNT(fp.id_produto) > 1;
+
+-- 23. Pessoas que são vendedores e fornecedores
+SELECT
+    p.nome,
+    v.id_vendedor,
+    f.id_fornecedor
+FROM pessoas p
+INNER JOIN vendedores v
+ON p.id_pessoa = v.id_pessoa
+INNER JOIN fornecedores f
+ON p.id_pessoa = f.id_pessoa;
+
+-- 24. Clientes que compraram produtos acima de R$ 200
+SELECT DISTINCT
+    p.nome AS cliente,
+    pr.nome AS produto,
+    pr.preco
+FROM clientes c
+INNER JOIN pessoas p
+ON c.id_pessoa = p.id_pessoa
+INNER JOIN pedidos pe
+ON c.id_cliente = pe.id_cliente
+INNER JOIN itens_pedido ip
+ON pe.id_pedido = ip.id_pedido
+INNER JOIN produtos pr
+ON ip.id_produto = pr.id_produto
+WHERE pr.preco > 200
+ORDER BY p.nome;
