@@ -1,0 +1,95 @@
+CREATE DATABASE ecommerce;
+
+-- Conecte-se ao banco ecommerce antes de executar o restante.
+
+CREATE TABLE pessoas (
+    id_pessoa SERIAL PRIMARY KEY,
+    nome VARCHAR(150) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    telefone VARCHAR(20)
+);
+
+CREATE TABLE clientes (
+    id_cliente SERIAL PRIMARY KEY,
+    id_pessoa INT UNIQUE NOT NULL REFERENCES pessoas(id_pessoa),
+    tipo_cliente CHAR(2) NOT NULL,
+    cpf VARCHAR(14) UNIQUE,
+    cnpj VARCHAR(18) UNIQUE,
+
+    CHECK (
+        (tipo_cliente = 'PF' AND cpf IS NOT NULL AND cnpj IS NULL)
+        OR
+        (tipo_cliente = 'PJ' AND cnpj IS NOT NULL AND cpf IS NULL)
+    )
+);
+
+CREATE TABLE vendedores (
+    id_vendedor SERIAL PRIMARY KEY,
+    id_pessoa INT UNIQUE NOT NULL REFERENCES pessoas(id_pessoa),
+    comissao DECIMAL(5,2) DEFAULT 0
+);
+
+CREATE TABLE fornecedores (
+    id_fornecedor SERIAL PRIMARY KEY,
+    id_pessoa INT UNIQUE NOT NULL REFERENCES pessoas(id_pessoa)
+);
+
+CREATE TABLE produtos (
+    id_produto SERIAL PRIMARY KEY,
+    nome VARCHAR(150) NOT NULL,
+    descricao TEXT,
+    preco DECIMAL(10,2) NOT NULL CHECK (preco >= 0)
+);
+
+CREATE TABLE fornecedor_produto (
+    id_fornecedor INT REFERENCES fornecedores(id_fornecedor),
+    id_produto INT REFERENCES produtos(id_produto),
+    preco_fornecedor DECIMAL(10,2) NOT NULL,
+    PRIMARY KEY (id_fornecedor, id_produto)
+);
+
+CREATE TABLE estoques (
+    id_estoque SERIAL PRIMARY KEY,
+    id_produto INT UNIQUE NOT NULL REFERENCES produtos(id_produto),
+    quantidade INT NOT NULL DEFAULT 0 CHECK (quantidade >= 0),
+    localizacao VARCHAR(100)
+);
+
+CREATE TABLE pedidos (
+    id_pedido SERIAL PRIMARY KEY,
+    id_cliente INT NOT NULL REFERENCES clientes(id_cliente),
+    id_vendedor INT REFERENCES vendedores(id_vendedor),
+    data_pedido TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(30) DEFAULT 'Pendente'
+);
+
+CREATE TABLE itens_pedido (
+    id_item SERIAL PRIMARY KEY,
+    id_pedido INT NOT NULL REFERENCES pedidos(id_pedido),
+    id_produto INT NOT NULL REFERENCES produtos(id_produto),
+    quantidade INT NOT NULL CHECK (quantidade > 0),
+    preco_unitario DECIMAL(10,2) NOT NULL
+);
+
+CREATE TABLE formas_pagamento (
+    id_forma SERIAL PRIMARY KEY,
+    descricao VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE pagamentos (
+    id_pagamento SERIAL PRIMARY KEY,
+    id_pedido INT NOT NULL REFERENCES pedidos(id_pedido),
+    id_forma INT NOT NULL REFERENCES formas_pagamento(id_forma),
+    valor DECIMAL(10,2) NOT NULL CHECK (valor > 0),
+    data_pagamento TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(30) DEFAULT 'Pendente'
+);
+
+CREATE TABLE entregas (
+    id_entrega SERIAL PRIMARY KEY,
+    id_pedido INT UNIQUE NOT NULL REFERENCES pedidos(id_pedido),
+    codigo_rastreio VARCHAR(50) UNIQUE,
+    status VARCHAR(30) DEFAULT 'Preparando',
+    data_envio DATE,
+    data_entrega DATE
+);
