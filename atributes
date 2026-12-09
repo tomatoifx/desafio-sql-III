@@ -1,0 +1,16 @@
+-- 7. Valor total dos pedidos
+SELECT
+    id_pedido,
+    SUM(quantidade * preco_unitario) AS valor_total
+FROM itens_pedido
+GROUP BY id_pedido;
+
+-- 8. Valor total do estoque
+SELECT
+    p.nome,
+    e.quantidade,
+    p.preco,
+    (e.quantidade * p.preco) AS valor_estoque
+FROM produtos p
+INNER JOIN estoques e
+ON p.id_produto = e.id_produto;
