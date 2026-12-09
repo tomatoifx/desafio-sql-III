@@ -1,0 +1,32 @@
+-- 11. Quantidade de pedidos por cliente
+SELECT
+    p.nome,
+    COUNT(pe.id_pedido) AS quantidade_pedidos
+FROM clientes c
+INNER JOIN pessoas p
+ON c.id_pessoa = p.id_pessoa
+LEFT JOIN pedidos pe
+ON c.id_cliente = pe.id_cliente
+GROUP BY p.nome;
+
+-- 12. Clientes com mais de um pedido
+SELECT
+    p.nome,
+    COUNT(pe.id_pedido) AS total_pedidos
+FROM clientes c
+INNER JOIN pessoas p
+ON c.id_pessoa = p.id_pessoa
+INNER JOIN pedidos pe
+ON c.id_cliente = pe.id_cliente
+GROUP BY p.nome
+HAVING COUNT(pe.id_pedido) > 1;
+
+-- 13. Produtos com estoque superior a 20 unidades
+SELECT
+    p.nome,
+    SUM(e.quantidade) AS total_estoque
+FROM produtos p
+INNER JOIN estoques e
+ON p.id_produto = e.id_produto
+GROUP BY p.nome
+HAVING SUM(e.quantidade) > 20;
