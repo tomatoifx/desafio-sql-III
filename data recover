@@ -1,0 +1,14 @@
+-- 1. Listar todos os clientes
+SELECT
+    p.nome,
+    p.email,
+    c.tipo_cliente
+FROM clientes c
+INNER JOIN pessoas p
+ON c.id_pessoa = p.id_pessoa;
+
+-- 2. Listar todos os produtos
+SELECT * FROM produtos;
+
+-- 3. Listar todos os pedidos
+SELECT * FROM pedidos;
