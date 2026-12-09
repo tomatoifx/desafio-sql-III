@@ -1,0 +1,56 @@
+-- 14. Pedidos, clientes e vendedores
+SELECT
+    pe.id_pedido,
+    pc.nome AS cliente,
+    pv.nome AS vendedor,
+    pe.data_pedido,
+    pe.status
+FROM pedidos pe
+INNER JOIN clientes c
+ON pe.id_cliente = c.id_cliente
+INNER JOIN pessoas pc
+ON c.id_pessoa = pc.id_pessoa
+LEFT JOIN vendedores v
+ON pe.id_vendedor = v.id_vendedor
+LEFT JOIN pessoas pv
+ON v.id_pessoa = pv.id_pessoa;
+
+-- 15. Produtos e fornecedores
+SELECT
+    pr.nome AS produto,
+    pf.nome AS fornecedor,
+    fp.preco_fornecedor
+FROM fornecedor_produto fp
+INNER JOIN produtos pr
+ON fp.id_produto = pr.id_produto
+INNER JOIN fornecedores f
+ON fp.id_fornecedor = f.id_fornecedor
+INNER JOIN pessoas pf
+ON f.id_pessoa = pf.id_pessoa;
+
+-- 16. Produtos e estoques
+SELECT
+    p.nome,
+    e.quantidade,
+    e.localizacao
+FROM produtos p
+INNER JOIN estoques e
+ON p.id_produto = e.id_produto;
+
+-- 17. Pedidos e produtos comprados
+SELECT
+    pe.id_pedido,
+    p.nome AS cliente,
+    pr.nome AS produto,
+    ip.quantidade,
+    ip.preco_unitario,
+    (ip.quantidade * ip.preco_unitario) AS subtotal
+FROM pedidos pe
+INNER JOIN clientes c
+ON pe.id_cliente = c.id_cliente
+INNER JOIN pessoas p
+ON c.id_pessoa = p.id_pessoa
+INNER JOIN itens_pedido ip
+ON pe.id_pedido = ip.id_pedido
+INNER JOIN produtos pr
+ON ip.id_produto = pr.id_produto;
