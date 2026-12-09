@@ -1,0 +1,14 @@
+-- 4. Produtos com preço acima de 200
+SELECT nome, preco
+FROM produtos
+WHERE preco > 200;
+
+-- 5. Pedidos concluídos
+SELECT *
+FROM pedidos
+WHERE status = 'Concluído';
+
+-- 6. Clientes Pessoa Física
+SELECT *
+FROM clientes
+WHERE tipo_cliente = 'PF';
