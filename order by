@@ -1,0 +1,9 @@
+-- 9. Produtos do mais caro para o mais barato
+SELECT nome, preco
+FROM produtos
+ORDER BY preco DESC;
+
+-- 10. Pedidos mais recentes
+SELECT *
+FROM pedidos
+ORDER BY data_pedido DESC;
